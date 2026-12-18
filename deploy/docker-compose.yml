@@ -1,0 +1,33 @@
+# Signaling-Server + coturn (TURN-Relay als Fallback, wenn keine direkte P2P-Verbindung möglich ist).
+# Start:  cp .env.example .env  &&  (Werte anpassen)  &&  docker compose up -d
+# TLS (wss://) übernimmt ein Reverse-Proxy, siehe Caddyfile.
+
+services:
+  signaling:
+    build: ../server
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      TRUST_PROXY: "1"
+      STUN_URLS: ${STUN_URLS:-stun:stun.l.google.com:19302}
+      TURN_URLS: ${TURN_URLS}
+      TURN_SECRET: ${TURN_SECRET}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - signaling-data:/data   # dauerhafte Geräte-IDs für Dauerzugriff
+
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "-c"
+      - "/etc/coturn/turnserver.conf"
+      - "--static-auth-secret=${TURN_SECRET}"
+      - "--realm=${TURN_REALM}"
+    volumes:
+      - ./turnserver.conf:/etc/coturn/turnserver.conf:ro
+
+volumes:
+  signaling-data:

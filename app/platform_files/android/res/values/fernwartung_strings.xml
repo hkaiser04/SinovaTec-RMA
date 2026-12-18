@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fernwartung_accessibility_description">Wird nur während einer von dir bestätigten Fernwartungssitzung mit erlaubter Fernsteuerung verwendet, um Tippen, Wischen und Texteingaben der zugelassenen Person auszuführen.</string>
+</resources>

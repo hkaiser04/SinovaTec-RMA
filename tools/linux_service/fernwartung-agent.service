@@ -1,0 +1,15 @@
+[Unit]
+Description=Fernwartung Agent (Dauerzugriff)
+Documentation=file:///opt/fernwartung/README.md
+After=network-online.target display-manager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/opt/fernwartung/fernwartung-agent-launcher.sh
+Restart=always
+RestartSec=10
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target
